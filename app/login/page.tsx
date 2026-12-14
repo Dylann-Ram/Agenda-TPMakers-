@@ -23,7 +23,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
     return (
         <main className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-white text-gray">
-            <header className="w-full bg-white px-5 py-10">
+            <header className="w-full bg-white shadow-xl px-5 py-10">
                 <div className="flex items-center justify-between">
                     <Image
                         src="/logos/TPMakers.webp"
