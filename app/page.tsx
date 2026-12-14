@@ -66,7 +66,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                             alt="SOFOFA Makerspace"
                             width={150}
                             height={40}
-                            className="h-auto w-auto absolute"
+                            className="w-50 absolute"
                         />
 
                     </div>

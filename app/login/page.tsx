@@ -28,15 +28,15 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                     <Image
                         src="/logos/TPMakers.webp"
                         alt="SOFOFA Makerspace"
-                        width={150}
+                        width={160}
                         height={40}
-                        className="h-auto w-auto absolute"
+                        className="w-50 absolute"
                     />
                 </div>
             </header>
 
             <div className="relative z-10 flex flex-1 items-center justify-center px-4 py-10">
-                <section className="w-full max-w-sm rounded-2xl border border-gray/15 bg-white p-6 shadow-sm">
+                <section className="w-full max-w-sm rounded-2xl border border-gray/15 bg-white p-6 shadow-xl">
                     <div className="mb-6 text-center">
                         <h1 className="text-2xl font-bold tracking-tight text-gray">
                             Agenda <span className="text-bright">Maker</span>
