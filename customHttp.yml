@@ -1,0 +1,18 @@
+# Encabezados que Amplify Hosting agrega en CloudFront, por encima de lo que
+# responda Next. Van en el repo para no depender de la configuración manual de
+# la consola.
+#
+# La regla general es `no-store`: casi todas las respuestas dependen de la
+# sesión, y Auth.js reemite la cookie de sesión en cada una. Si CloudFront
+# guardara una, se la entregaría con la cookie al siguiente visitante. Solo los
+# archivos de `_next/static`, que llevan un hash en el nombre y nunca cambian,
+# se pueden cachear por un año.
+customHeaders:
+  - pattern: '**'
+    headers:
+      - key: Cache-Control
+        value: private, no-store
+  - pattern: '/_next/static/**'
+    headers:
+      - key: Cache-Control
+        value: public, max-age=31536000, immutable
