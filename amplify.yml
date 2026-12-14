@@ -1,0 +1,36 @@
+# Build de Agenda Maker en AWS Amplify Hosting (SSR, Next.js 16).
+#
+# - Node 22: Next 16 necesita Node 20.9 o superior, y la imagen de Amplify no
+#   siempre trae esa versión por defecto.
+# - corepack: package.json fija pnpm@12.28.0 en `packageManager`; corepack
+#   instala justo esa versión. Se actualiza corepack antes porque el que viene
+#   con Node puede no reconocer las firmas de las versiones nuevas de pnpm.
+# - .env.production: las variables se definen en la consola de Amplify. Se
+#   copian a este archivo para que el servidor de Next las lea al correr, no
+#   solo durante el build. Cambiar una variable en la consola exige redesplegar.
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm install 22
+        - nvm use 22
+        - npm install -g corepack@latest
+        - corepack enable
+        - pnpm install --frozen-lockfile
+    build:
+      commands:
+        - echo "AUTH_SECRET=$AUTH_SECRET" >> .env.production
+        - echo "AUTH_GOOGLE_ID=$AUTH_GOOGLE_ID" >> .env.production
+        - echo "AUTH_GOOGLE_SECRET=$AUTH_GOOGLE_SECRET" >> .env.production
+        - echo "AUTH_URL=$AUTH_URL" >> .env.production
+        - echo "AUTH_TRUST_HOST=$AUTH_TRUST_HOST" >> .env.production
+        - pnpm build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
+      - .next/cache/**/*
