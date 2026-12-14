@@ -59,7 +59,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
         return(
             <main className="flex min-h-screen flex-col justify-between bg-white text-gray">
-                <header className="w-full bg-bright px-5 py-10">
+                <header className="w-full bg-white shadow-xl px-5 py-10">
                     <div className="flex items-center justify-between">
                         <Image
                             src="/logos/TPMakers.webp"
