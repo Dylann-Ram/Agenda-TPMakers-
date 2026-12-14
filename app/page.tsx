@@ -1,69 +1,162 @@
-import Image from "next/image";
 
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+import Image from "next/image";
+import { redirect } from "next/navigation";
+import { auth, signOut } from "@/auth";
+import { getLiceoPorDominio } from "@/lib/liceo";
+
+export const instant = false;
+
+interface HomePageProps {
+    searchParams: Promise<{
+        origen?: string;
+    }>
+}
+
+type CasoAgenda = 
+    | 'con_agenda'
+    | 'sin_agenda'
+    | 'fuera_de_red'
+    | 'correo_no_verificado'
+
+export default async function HomePage({ searchParams }: HomePageProps) {
+    const session = await auth();
+
+    if (!session?.user){
+        redirect('/login')
+    }
+
+    const params = await searchParams;
+    const origen = params.origen === 'qr' ? 'qr' : 'directo';
+    const { name, dominio, emailVerificado } = session.user;
+    const liceo = emailVerificado ? getLiceoPorDominio(dominio) : null;
+
+    let caso: CasoAgenda;
+    if (!liceo){
+        caso = 'fuera_de_red'
+    }
+    else if (!liceo.agendaUrl){
+        caso = 'sin_agenda'
+    }
+    else{
+        caso = 'con_agenda'
+    }
+
+    console.info(
+        JSON.stringify({
+            evento: 'agenda_resultado',
+            origen,
+            dominio: liceo ? liceo.dominio : 'externo',
+            caso,
+        })
+    )
+
+    async function handleSignOut() {
+        'use server';
+        await signOut({ redirectTo: '/login' })
+    }
+
+        const primerNombre = name?.trim().split(/\s+/)[0] || 'estudiante'
+
+        return(
+            <main className="flex min-h-screen flex-col justify-between bg-white text-gray">
+                <header className="w-full bg-bright px-5 py-10">
+                    <div className="flex items-center justify-between">
+                        <Image
+                            src="/logos/TPMakers.webp"
+                            alt="SOFOFA Makerspace"
+                            width={150}
+                            height={40}
+                            className="h-auto w-auto absolute"
+                        />
+
+                    </div>
+                </header>
+
+                <div className="flex flex-1 items-center justify-center px-4 py-10">
+                    <section className="w-full max-w-sm rounded-2xl border border-gray/15 bg-white p-6 text-center shadow-sm">
+                        {caso === 'con_agenda' && liceo && liceo.agendaUrl && (
+                            <div className="space-y-10 flex flex-col">
+                                <div className="mx-auto flex min-h-20 items-center justify-center py-2">
+                                    <Image 
+                                        src={liceo.logo}
+                                        alt={`Logo ${liceo.nombreCorto}`}
+                                        width={140}
+                                        height={120}
+                                        className="max-h-20 w-auto min-w-[100px] object-contain"
+                                        loading="eager"
+                                    />
+                                </div>
+
+                                <div>
+                                    <p className="text-xs font-bold uppercase tracking-wider text-blue">
+                                        {liceo.nombreCorto}
+                                    </p>
+                                    <h1 className="mt-2 text-2xl font-bold text-gray">
+                                        ¡Hola, {primerNombre}!
+                                    </h1>
+                                    <div className="mt-3 mx-auto h-0.5 w-10 bg-bright"/>
+                                    <p className="mt-3 text-sm leading-relaxed text-gray/80">
+                                        Reserva tu horario en el makerspace
+                                    </p>
+                                </div>
+
+                                <a 
+                                    href={liceo.agendaUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="block w-full rounded-xl bg-bright px-4 py-3.5 font-bold text-white 
+                                            transition hover:bg-blue focus:outline-none focus:ring-2 focus:ring-bright focus:ring-offset-2" 
+                                >
+                                    Agendar con el Maker
+                                </a>
+                            </div>
+                        )}
+
+                        {caso === 'sin_agenda' && liceo && (
+                            <div className="space-y-3">
+                                <p className="text-xs font-bold uppercase tracking-wider text-blue">
+                                    {liceo.nombreCorto}
+                                </p>
+                                <h1 className="text-xl font-bold text-gray">
+                                    Agenda no disponible
+                                </h1>
+                                <div className="mx-auto h-0.5 w-10 bg-bright"/>
+                                <p className="pt-1 text-sm leading-relaxed text-gray/80">
+                                    Tu liceo todavía no tiene agenda de makerspace disponible.
+                                </p>
+                            </div>
+                        )}
+
+                        {caso === 'fuera_de_red' && (
+                            <div className="space-y-3">
+                                <h1 className="text-xl font-bold text-gray">
+                                    Cuenta no reconocida
+                                </h1>
+                                <div className="mx-auto h-0.5 w-10 bg-bright"/>
+                                <p className="pt-1 text-sm leading-relaxed text-gray/80">
+                                    Esta cuenta no pertenece a un liceo de la Red. Entra con tu correo institucional.
+                                </p>
+                            </div>
+                        )}
+
+                        <form 
+                            action={handleSignOut}
+                            className="mt-6 border-t border-gray/15 pt-5"
+                        >
+                            <button
+                                type="submit"
+                                className="w-full cursor-pointer rounded-xl border border-gray/30 bg-white 
+                                    px-4 py-3 text-sm font-medium text-gray transition hover:border-blue hover:text-blue"
+                            >
+                                {caso === 'fuera_de_red' ? 'Cambiar cuenta' : 'Cerrar sesión'}
+                            </button>
+                        </form>
+                    </section>
+                </div>
+
+                <footer className="px-4 py-4 text-center text-xs text-gray/60">
+                    Red de Liceos SOFOFA
+                </footer>
+            </main>
+        )
 }
