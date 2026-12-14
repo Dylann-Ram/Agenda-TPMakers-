@@ -1,3 +1,9 @@
 allowBuilds:
   sharp: false
   unrs-resolver: false
+
+# node_modules plano, sin enlaces simbólicos. El adaptador de Amplify empaqueta
+# el proxy aparte y no sabe copiar los enlaces que pnpm usa por defecto
+# (node_modules/.pnpm/...): el build falla con "is a directory link the
+# middleware compute cannot package".
+nodeLinker: hoisted
