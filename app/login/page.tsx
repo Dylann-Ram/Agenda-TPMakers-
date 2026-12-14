@@ -30,7 +30,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                         alt="SOFOFA Makerspace"
                         width={150}
                         height={40}
-                        className="h-auto w-auto absolute"
+                        className="w-50 absolute"
                     />
                 </div>
             </header>
