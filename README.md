@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Agenda Maker
 
-## Getting Started
+Mini app de la Red de Liceos SOFOFA: el estudiante inicia sesión con Google, la app
+reconoce su liceo por el dominio del correo y le muestra el botón para agendar con el
+maker de su makerspace. La reserva ocurre en Google Calendar. La app no tiene base de
+datos ni guarda datos personales: la sesión vive solo en una cookie cifrada.
 
-First, run the development server:
+## Desarrollo local
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local   # y completa los valores
+pnpm install
+pnpm dev                     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Agregar o cambiar un liceo
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Los liceos y sus links de agenda están en `config/liceos.ts`. Para cambiar un link,
+edita ese archivo y despliega. Los logos van en `public/logos/`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Despliegue (AWS Amplify)
 
-## Learn More
+El build está en `amplify.yml` y los encabezados de caché en `customHttp.yml`. Lo que
+no vive en el repo y hay que configurar a mano en la consola:
 
-To learn more about Next.js, take a look at the following resources:
+1. **Variables de entorno** (las de `.env.example`): `AUTH_SECRET` propio de cada
+   entorno, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_URL` y
+   `AUTH_TRUST_HOST=true`. Cambiar una variable exige redesplegar.
+2. **Hospedaje → Caché y encabezados**: activar "Guardar las cookies en la clave de
+   caché".
+3. **Dominio personalizado**: `agenda.tpmakers.cl`.
+4. **Google Cloud** (proyecto `red-makerspace`, cliente `reservas-maker`): la URI de
+   redirección `https://agenda.tpmakers.cl/api/auth/callback/google`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+La app solo pide los permisos `openid`, `email` y `profile`. No agregues otros: el
+proyecto de Google está en modo "Prueba" y lo comparte con TP Makers, y con permisos
+básicos Google deja entrar a cualquier cuenta. Con cualquier otro permiso, solo los
+usuarios de prueba podrían iniciar sesión, en las dos apps.
