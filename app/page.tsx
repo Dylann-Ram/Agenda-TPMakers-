@@ -56,11 +56,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
     const primerNombre = name?.trim().split(/\s+/)[0] || 'estudiante';
 
-    let agendaUrlConCorreo = liceo?.agendaUrl ?? '';
-    if (agendaUrlConCorreo && email) {
-        const url = new URL(agendaUrlConCorreo);
-        url.searchParams.set('correo', email);
-        agendaUrlConCorreo = url.toString();
+    let agendaUrlConDatos = liceo?.agendaUrl ?? '';
+    if (agendaUrlConDatos) {
+        const url = new URL(agendaUrlConDatos);
+        if (email) url.searchParams.set('correo', email);
+        if (name) url.searchParams.set('nombre', name);
+        agendaUrlConDatos = url.toString();
     }
 
     return(
@@ -107,7 +108,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                             </div>
 
                             <a 
-                                href={agendaUrlConCorreo}
+                                href={agendaUrlConDatos}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="block w-full rounded-xl bg-bright px-4 py-3.5 font-bold text-white 
