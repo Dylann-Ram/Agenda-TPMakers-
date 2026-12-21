@@ -1,24 +1,22 @@
 import NextAuth, { DefaultSession } from "next-auth";
 import Google from "next-auth/providers/google";
 
-declare module 'next-auth'{
-    interface Session{
+declare module 'next-auth' {
+    interface Session {
         user: {
-            dominio: string | null,
-            emailVerificado: boolean
-        } & Pick<NonNullable<DefaultSession['user']>, 'name' | 'email'>
+            dominio: string | null;
+            emailVerificado: boolean;
+        } & Pick<NonNullable<DefaultSession['user']>, 'name' | 'email'>;
     }
 }
 
 function extraerDominio(email?: string | null): string | null {
-    if (!email) 
-        return null
+    if (!email) return null;
     const limpio = email.trim().toLowerCase();
-    const Arroba = limpio.lastIndexOf('@');
-    if (Arroba === -1) 
-        return null;
+    const arroba = limpio.lastIndexOf('@');
+    if (arroba === -1) return null;
 
-    return limpio.slice(Arroba + 1) || null
+    return limpio.slice(arroba + 1) || null;
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -59,7 +57,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             session.user = {
                 ...session.user,
                 name: (token.name as string | null) ?? null,
-                email: (token.email as string | null) ?? '',
+                email: (token.email as string) ?? '',
                 dominio: (token.dominio as string | null) ?? null,
                 emailVerificado: Boolean(token.emailVerificado),
             };

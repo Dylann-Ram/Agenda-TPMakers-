@@ -20,8 +20,8 @@ type CasoAgenda =
 export default async function HomePage({ searchParams }: HomePageProps) {
     const session = await auth();
 
-    if (!session?.user){
-        redirect('/login')
+    if (!session?.user) {
+        redirect('/login');
     }
 
     const params = await searchParams;
@@ -30,14 +30,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     const liceo = emailVerificado ? getLiceoPorDominio(dominio) : null;
 
     let caso: CasoAgenda;
-    if (!liceo){
-        caso = 'fuera_de_red'
-    }
-    else if (!liceo.agendaUrl){
-        caso = 'sin_agenda'
-    }
-    else{
-        caso = 'con_agenda'
+    if (!liceo) {
+        caso = 'fuera_de_red';
+    } else if (!liceo.agendaUrl) {
+        caso = 'sin_agenda';
+    } else {
+        caso = 'con_agenda';
     }
 
     console.info(
@@ -47,11 +45,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             dominio: liceo ? liceo.dominio : 'externo',
             caso,
         })
-    )
+    );
 
     async function handleSignOut() {
         'use server';
-        await signOut({ redirectTo: '/login' })
+        await signOut({ redirectTo: '/login' });
     }
 
     const primerNombre = name?.trim().split(/\s+/)[0] || 'estudiante';
@@ -64,7 +62,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         agendaUrlConDatos = url.toString();
     }
 
-    return(
+    return (
         <main className="flex min-h-screen flex-col justify-between bg-white text-gray">
             <header className="w-full bg-white shadow-xl px-5 py-10">
                 <div className="flex items-center justify-between">
@@ -75,7 +73,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                         height={40}
                         className="w-50 absolute"
                     />
-
                 </div>
             </header>
 
@@ -165,5 +162,5 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 Red de Liceos SOFOFA
             </footer>
         </main>
-    )
+    );
 }
