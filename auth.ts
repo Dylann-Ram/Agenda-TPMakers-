@@ -1,4 +1,3 @@
-
 import NextAuth, { DefaultSession } from "next-auth";
 import Google from "next-auth/providers/google";
 
@@ -7,7 +6,7 @@ declare module 'next-auth'{
         user: {
             dominio: string | null,
             emailVerificado: boolean
-        } & Pick<NonNullable<DefaultSession['user']>, 'name'>
+        } & Pick<NonNullable<DefaultSession['user']>, 'name' | 'email'>
     }
 }
 
@@ -36,7 +35,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
     session: {
         strategy: 'jwt',
-        maxAge: 8 * 60* 60
+        maxAge: 8 * 60 * 60
     },
 
     pages: {
@@ -47,23 +46,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         async jwt({ token, profile }) {
             if (profile) {
                 token.dominio = extraerDominio(profile.email);
-                token.emailVerificado = Boolean(profile.email_verified)
-                token.name = profile.name ?? null
+                token.emailVerificado = Boolean(profile.email_verified);
+                token.name = profile.name ?? null;
+                token.email = profile.email ?? null;
 
-                delete token.email
-                delete token.picture
+                delete token.picture;
             }
-            return token
+            return token;
         },
 
         async session({ session, token }) {
             session.user = {
                 ...session.user,
                 name: (token.name as string | null) ?? null,
+                email: (token.email as string | null) ?? '',
                 dominio: (token.dominio as string | null) ?? null,
                 emailVerificado: Boolean(token.emailVerificado),
-            }
-            return session
+            };
+            return session;
         }
     }
-})
+});
