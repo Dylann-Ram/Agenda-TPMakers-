@@ -6,11 +6,16 @@ declare module 'next-auth' {
         user: {
             dominio: string | null;
             emailVerificado: boolean;
-            rol: 'admin' | 'usuario';
+            rol: 'admin' | 'encargado' | 'usuario';
             dominioLiceo: string | null;
         } & Pick<NonNullable<DefaultSession['user']>, 'name' | 'email'>;
     }
 }
+
+const rolesRbl = new Map<string, 'admin' | 'encargado'>([
+    ['isaavedra@corporacionsofofa.cl', 'encargado'],
+    ['dramirez@corporacionsofofa.cl', 'admin'],
+]);
 
 function extraerDominio(email?: string | null): string | null {
     if (!email) return null;
@@ -56,8 +61,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         },
 
         async session({ session, token }) {
-            const esAdminRbl = token.emailVerificado === true &&
-                token.email?.trim().toLowerCase() === 'isaavedra@corporacionsofofa.cl';
+            const rolRbl = token.emailVerificado === true
+                    ? rolesRbl.get(token.email?.trim().toLowerCase() ?? '')
+                    : undefined;
             const dominio = (token.dominio as string | null) ?? null;
 
             session.user = {
@@ -65,8 +71,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 name: (token.name as string | null) ?? null,
                 email: (token.email as string) ?? '',
                 dominio,
-                dominioLiceo: esAdminRbl ? 'liceorbl.cl' : dominio,
-                rol: esAdminRbl ? 'admin' : 'usuario',
+                dominioLiceo: rolRbl ? 'liceorbl.cl' : dominio,
+                rol: rolRbl ?? 'usuario',
                 emailVerificado: Boolean(token.emailVerificado),
             };
             return session;
