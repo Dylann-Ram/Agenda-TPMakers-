@@ -26,8 +26,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
     const params = await searchParams;
     const origen = params.origen === 'qr' ? 'qr' : 'directo';
-    const { name, email, dominio, emailVerificado } = session.user;
-    const liceo = emailVerificado ? getLiceoPorDominio(dominio) : null;
+    const { name, email, dominioLiceo, rol, emailVerificado } = session.user;
+    const liceo = emailVerificado ? getLiceoPorDominio(dominioLiceo) : null;
 
     let caso: CasoAgenda;
     if (!liceo) {
@@ -100,7 +100,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                                 </h1>
                                 <div className="mt-3 mx-auto h-0.5 w-10 bg-bright"/>
                                 <p className="mt-3 text-sm leading-relaxed text-gray/80">
-                                    Reserva tu horario en el makerspace
+                                    {rol === 'admin' ? 'Administrador del liceo' : 'Reserva tu horario en el makerspace'}
                                 </p>
                             </div>
 

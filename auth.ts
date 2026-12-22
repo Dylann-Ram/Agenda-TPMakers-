@@ -6,6 +6,8 @@ declare module 'next-auth' {
         user: {
             dominio: string | null;
             emailVerificado: boolean;
+            rol: 'admin' | 'usuario';
+            dominioLiceo: string | null;
         } & Pick<NonNullable<DefaultSession['user']>, 'name' | 'email'>;
     }
 }
@@ -54,11 +56,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         },
 
         async session({ session, token }) {
+            const esAdminRbl = token.emailVerificado === true &&
+                token.email?.trim().toLowerCase() === 'isaavedra@corporacionsofofa.cl';
+            const dominio = (token.dominio as string | null) ?? null;
+
             session.user = {
                 ...session.user,
                 name: (token.name as string | null) ?? null,
                 email: (token.email as string) ?? '',
-                dominio: (token.dominio as string | null) ?? null,
+                dominio,
+                dominioLiceo: esAdminRbl ? 'liceorbl.cl' : dominio,
+                rol: esAdminRbl ? 'admin' : 'usuario',
                 emailVerificado: Boolean(token.emailVerificado),
             };
             return session;
