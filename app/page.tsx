@@ -1,3 +1,4 @@
+import { LICEOS } from "@/config/liceos";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { auth, signOut } from "@/auth";
@@ -12,6 +13,7 @@ interface HomePageProps {
 }
 
 type CasoAgenda = 
+    | 'seleccion_profesor'
     | 'con_agenda'
     | 'sin_agenda'
     | 'fuera_de_red'
@@ -30,7 +32,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     const liceo = emailVerificado ? getLiceoPorDominio(dominioLiceo) : null;
 
     let caso: CasoAgenda;
-    if (!liceo) {
+    if (emailVerificado && rol === 'profesor') {
+        caso = 'seleccion_profesor';
+    } else if (!liceo) {
         caso = 'fuera_de_red';
     } else if (!liceo.agendaUrl) {
         caso = 'sin_agenda';
@@ -42,7 +46,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         JSON.stringify({
             evento: 'agenda_resultado',
             origen,
-            dominio: liceo ? liceo.dominio : 'externo',
+            dominio: caso === 'seleccion_profesor' ? dominioLiceo : liceo?.dominio ?? 'externo',
             caso,
         })
     );
@@ -54,14 +58,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
     const primerNombre = name?.trim().split(/\s+/)[0] || 'estudiante';
 
-    let agendaUrlConDatos = liceo?.agendaUrl ?? '';
-    if (agendaUrlConDatos) {
-        const url = new URL(agendaUrlConDatos);
+    function enlaceAgenda(agendaUrl: string) {
+        const url = new URL(agendaUrl);
         if (email) url.searchParams.set('correo', email);
         if (name) url.searchParams.set('nombre', name);
-        agendaUrlConDatos = url.toString();
+        return url.toString();
     }
-
     return (
         <main className="flex min-h-screen flex-col justify-between bg-white text-gray">
             <header className="w-full bg-white shadow-xl px-5 py-10">
@@ -78,6 +80,27 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
             <div className="flex flex-1 items-center justify-center px-4 py-10">
                 <section className="w-full max-w-sm rounded-2xl border border-gray/15 bg-white p-6 text-center shadow-sm">
+                    {caso === 'seleccion_profesor' && (
+                        <div>
+                            <p className="text-xs font-bold uppercase tracking-wider text-blue">Profesor</p>
+                            <h1 className="mt-2 text-2xl font-bold">Elige un liceo</h1>
+                            <p className="mt-2 text-sm">Selecciona dónde quieres reservar una hora en el MakerSpace.</p>
+                            <ul className="mt-5 space-y-2 text-left">
+                                {LICEOS.map(({ dominio, nombreCorto, agendaUrl }) => agendaUrl && (
+                                    <li key={dominio}>
+                                        <a
+                                            href={enlaceAgenda(agendaUrl)}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="block rounded-xl border border-blue/20 px-4 py-3 text-sm font-bold text-blue hover:bg-blue hover:text-white focus-visible:outline-2"
+                                        >
+                                            {nombreCorto}
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                     {caso === 'con_agenda' && liceo && liceo.agendaUrl && (
                         <div className="space-y-10 flex flex-col">
                             {rol !== 'admin' && (
@@ -111,7 +134,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                             </div>
 
                             <a 
-                                href={agendaUrlConDatos}
+                                href={enlaceAgenda(liceo.agendaUrl)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="block w-full rounded-xl bg-bright px-4 py-3.5 font-bold text-white 
