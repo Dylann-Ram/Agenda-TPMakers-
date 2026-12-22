@@ -1,5 +1,5 @@
 
-import { signIn } from "@/auth";
+import GoogleLogin from "./GoogleLogin";
 import Image from "next/image";
 
 export const instant = false;
@@ -15,11 +15,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     const params = await searchParams;
     const callbackUrl = params.callbackUrl || '/';
     const hasError = Boolean(params.error);
-
-    async function handleGoogleSignIn() {
-        'use server';
-        await signIn('google', { redirectTo: callbackUrl })
-    }
 
     return (
         <main className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-white text-gray">
@@ -56,15 +51,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                         </div>
                     )}
 
-                    <form action={handleGoogleSignIn}>
-                        <button
-                            type="submit"
-                            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#474756] px-4 py-3.5 text-sm font-bold text-white transition
-                                        hover:bg-blue focus:outline-none focus:ring-2 focus:ring-bright focus:ring-offset-2"   
-                        >
-                            Iniciar sesión con Google
-                        </button>
-                    </form>
+                    <GoogleLogin callbackUrl={callbackUrl} />
 
                     <p className="mt-6 text-center text-xs leading-relaxed text-gray">
                         Usamos tu correo institucional solo para identificar tu liceo y tu
