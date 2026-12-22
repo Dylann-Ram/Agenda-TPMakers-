@@ -12,9 +12,10 @@ declare module 'next-auth' {
     }
 }
 
-const rolesRbl = new Map<string, 'admin' | 'encargado'>([
-    ['isaavedra@corporacionsofofa.cl', 'encargado'],
-    ['dramirez@corporacionsofofa.cl', 'admin'],
+const asignaciones = new Map<string, { rol: 'admin' | 'encargado'; dominioLiceo: string }>([
+    ['dramirez@corporacionsofofa.cl', { rol: 'encargado', dominioLiceo: 'liceorbl.cl' }],
+    ['isaavedra@corporacionsofofa.cl', { rol: 'encargado', dominioLiceo: 'liceoaer.cl' }],
+    ['contacto@liceosofofa.cl', { rol: 'admin', dominioLiceo: 'liceorbl.cl' }],
 ]);
 
 function extraerDominio(email?: string | null): string | null {
@@ -51,7 +52,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         async jwt({ token, profile }) {
             if (profile) {
                 token.dominio = extraerDominio(profile.email);
-                token.emailVerificado = Boolean(profile.email_verified);
+                token.emailVerificado = profile.email_verified === true;
                 token.name = profile.name ?? null;
                 token.email = profile.email ?? null;
 
@@ -61,8 +62,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         },
 
         async session({ session, token }) {
-            const rolRbl = token.emailVerificado === true
-                    ? rolesRbl.get(token.email?.trim().toLowerCase() ?? '')
+            const asignacion = token.emailVerificado === true
+                    ? asignaciones.get(token.email?.trim().toLowerCase() ?? '')
                     : undefined;
             const dominio = (token.dominio as string | null) ?? null;
 
@@ -71,8 +72,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 name: (token.name as string | null) ?? null,
                 email: (token.email as string) ?? '',
                 dominio,
-                dominioLiceo: rolRbl ? 'liceorbl.cl' : dominio,
-                rol: rolRbl ?? (token.emailVerificado === true && dominio === 'liceosofofa.cl' ? 'profesor' : 'usuario'),
+                dominioLiceo: asignacion?.dominioLiceo ?? dominio,
+                rol: asignacion?.rol ?? (token.emailVerificado === true && dominio === 'liceosofofa.cl' ? 'profesor' : 'usuario'),
                 emailVerificado: Boolean(token.emailVerificado),
             };
             return session;
