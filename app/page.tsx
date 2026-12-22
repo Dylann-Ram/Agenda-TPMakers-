@@ -80,21 +80,27 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 <section className="w-full max-w-sm rounded-2xl border border-gray/15 bg-white p-6 text-center shadow-sm">
                     {caso === 'con_agenda' && liceo && liceo.agendaUrl && (
                         <div className="space-y-10 flex flex-col">
-                            <div className="mx-auto flex min-h-20 items-center justify-center py-2">
-                                <Image 
-                                    src={liceo.logo}
-                                    alt={`Logo ${liceo.nombreCorto}`}
-                                    width={140}
-                                    height={120}
-                                    className="max-h-20 w-auto min-w-[100px] object-contain"
-                                    loading="eager"
-                                />
-                            </div>
+                            {rol !== 'admin' && (
+                                <div className="mx-auto flex min-h-20 items-center justify-center py-2">
+                                    <Image 
+                                        src={liceo.logo}
+                                        alt={`Logo ${liceo.nombreCorto}`}
+                                        width={140}
+                                        height={120}
+                                        className="max-h-20 w-auto min-w-[100px] object-contain"
+                                        loading="eager"
+                                    />
+                                </div>
+                            )}
 
                             <div>
-                                <p className="text-xs font-bold uppercase tracking-wider text-blue">
-                                    {liceo.nombreCorto}
-                                </p>
+                                {rol === 'admin' ? (
+                                    <p className="text-lg font-bold text-blue">MakerSpace de los liceos SOFOFA</p>
+                                ) : (
+                                    <p className="text-xs font-bold uppercase tracking-wider text-blue">
+                                        {liceo.nombreCorto}
+                                    </p>
+                                )}
                                 <h1 className="mt-2 text-2xl font-bold text-gray">
                                     ¡Hola, {primerNombre}!
                                 </h1>
