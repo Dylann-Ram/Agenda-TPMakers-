@@ -129,7 +129,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                                 className="block w-full rounded-xl bg-bright px-4 py-3.5 font-bold text-white 
                                         transition hover:bg-blue focus:outline-none focus:ring-2 focus:ring-bright focus:ring-offset-2" 
                             >
-                                Agendar con el Maker
+                                {rol === 'admin'
+                                    ? 'Administrar reservas'
+                                    : rol === 'encargado'
+                                        ? 'Gestionar la agenda del liceo'
+                                        : 'Agendar con el Maker'}
                             </a>
                         </div>
                     )}
