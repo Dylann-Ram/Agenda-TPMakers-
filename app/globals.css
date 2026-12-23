@@ -17,7 +17,97 @@
 }
 
 body {
-  background-color: var(--white);
+  background:
+    radial-gradient(circle at 12% 18%, #266fe00d, transparent 42%),
+    radial-gradient(circle at 88% 82%, #184d9b0d, transparent 45%),
+    #f4f7fc;
   color: var(--gray);
   font-family: var(--font-montserrat), Arial, sans-serif;
+}
+.sofofa {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 24px;
+  background: var(--bright) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52' viewBox='0 0 100 100'%3E%3Cpath d='M50 16L82 84H66L50 49L34 84H18L50 16Z' fill='white' opacity='.08'/%3E%3C/svg%3E");
+  color: white;
+  box-shadow: 0 4px 20px #184d9b29;
+}
+
+.sofofa::after {
+  content: "";
+  position: absolute;
+  inset: -24px 6% -24px auto;
+  width: 34px;
+  background: white;
+  transform: skewX(-22deg);
+  box-shadow: -33px 0 0 -11px #184d9bb3;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 1020px;
+  margin: auto;
+  padding-right: calc(6% + 48px);
+}
+
+.brand-name {
+  display: grid;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .24em;
+}
+
+.brand-name strong { font-size: 23px; line-height: 1; letter-spacing: .02em; }
+.brand-name small { margin-top: 5px; font-size: 11px; letter-spacing: normal; font-weight: 500; }
+
+.booking-label {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #184d9b80;
+  border: 1px solid #ffffff59;
+  border-radius: 30px;
+  padding: 9px 16px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.booking-label::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 0 4px #ffffff26;
+}
+
+.agenda-card {
+  width: min(100%, 28rem);
+  padding: clamp(22px, 5vw, 38px);
+  background: white;
+  border: 1px solid #47475624;
+  border-radius: 22px;
+  box-shadow: 0 14px 42px #184d9b12;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.agenda-card h1 { color: var(--blue); }
+.agenda-card p a { color: var(--blue); text-decoration: underline; }
+.agenda-card :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+
+@media (max-width: 600px) {
+  .booking-label { display: none; }
+  .sofofa { padding: 16px; }
+  .brand-row { gap: 8px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .agenda-card { animation: appear .4s ease-out; }
+  @keyframes appear {
+    from { opacity: 0; transform: translateY(12px); }
+  }
 }

@@ -27,7 +27,7 @@ export default function GoogleLogin({ callbackUrl }: { callbackUrl: string }) {
             <form onSubmit={login} >
                 <button
                     type="submit" disabled={pending}
-                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#474756] px-4 py-3.5 text-sm font-bold text-white transition
+                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-bright disabled:cursor-wait disabled:opacity-75 px-4 py-3.5 text-sm font-bold text-white transition
                                 hover:bg-blue focus:outline-none focus:ring-2 focus:ring-bright focus:ring-offset-2"   
                 >
                     {pending ? 'Conectando con Google…' : 'Iniciar sesión con Google'}

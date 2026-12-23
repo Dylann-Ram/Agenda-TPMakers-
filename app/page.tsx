@@ -65,21 +65,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         return url.toString();
     }
     return (
-        <main className="flex min-h-screen flex-col justify-between bg-white text-gray">
-            <header className="w-full bg-white shadow-xl px-5 py-10">
-                <div className="flex items-center justify-between">
-                    <Image
-                        src="/logos/TPMakers.webp"
-                        alt="SOFOFA Makerspace"
-                        width={150}
-                        height={40}
-                        className="w-50 absolute"
-                    />
-                </div>
-            </header>
+        <main className="flex flex-1 flex-col">
 
             <div className="flex flex-1 items-center justify-center px-4 py-10">
-                <section className="w-full max-w-sm rounded-2xl border border-gray/15 bg-white p-6 text-center shadow-sm">
+                <section className="agenda-card shadow-xl">
                     {caso === 'seleccion_profesor' && (
                         <div>
                             <p className="text-xs font-bold uppercase tracking-wider text-blue">Profesor</p>
@@ -186,10 +175,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                     </form>
                 </section>
             </div>
-
-            <footer className="px-4 py-4 text-center text-xs text-gray/60">
-                Red de Liceos SOFOFA
-            </footer>
         </main>
     );
 }
